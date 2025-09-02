@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الطلبات المتقدم - الصفحة الرئيسية</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0d6efd">
+    <style>
+        .finance-card {
+            background: linear-gradient(135deg, var(--card-color), var(--card-color-light));
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            position: relative;
+        }
+        .finance-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ffd700, #ffed4e, #ffd700);
+        }
+        .finance-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        .notification-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .quick-stats {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-store me-2"></i>نظام إدارة الطلبات المتقدم
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link active" href="index.html"><i class="fas fa-tachometer-alt me-1"></i>الرئيسية</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pages/products.html"><i class="fas fa-box me-1"></i>المنتجات</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-shopping-cart me-1"></i>الطلبات
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="pages/order-entry.html"><i class="fas fa-plus me-2"></i>إضافة طلب</a></li>
+                            <li><a class="dropdown-item" href="pages/orders.html"><i class="fas fa-list me-2"></i>إدارة الطلبات</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="pages/clients.html"><i class="fas fa-users me-1"></i>العملاء</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pages/suppliers.html"><i class="fas fa-truck me-1"></i>الموردين</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pages/accounts.html"><i class="fas fa-chart-line me-1"></i>الحسابات</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pages/reports.html"><i class="fas fa-chart-bar me-1"></i>التقارير</a></li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <!-- إشعارات ذكية -->
+                    <div class="dropdown me-3">
+                        <button class="btn btn-outline-light position-relative" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" id="notificationDropdown" style="width: 300px;">
+                            <li><h6 class="dropdown-header">الإشعارات</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li id="noNotifications"><span class="dropdown-item-text text-muted">لا توجد إشعارات</span></li>
+                        </ul>
+                    </div>
+                    <span class="navbar-text me-3" id="saveStatus">
+                        <i class="fas fa-check-circle text-success me-1"></i>
+                        <span id="lastSaveTime">محفوظ</span>
+                    </span>
+                    <button class="btn btn-outline-light btn-sm" onclick="manualSave()">
+                        <i class="fas fa-save me-1"></i>حفظ
+                    </button>
+                    <!-- زر استعادة النسخة الاحتياطية لإرجاع البيانات عند الحاجة -->
+                    <button class="btn btn-outline-light btn-sm ms-2" onclick="restoreFromBackup()">
+                        <i class="fas fa-undo me-1"></i>استعادة
+                    </button>
+
+                <!-- زر تصدير البيانات كملف JSON -->
+                <button class="btn btn-outline-light btn-sm ms-2" onclick="exportAllData()" title="حفظ جميع البيانات إلى ملف">
+                    <i class="fas fa-file-export me-1"></i>حفظ ملف
+                </button>
+                <!-- زر استيراد البيانات من ملف JSON -->
+                <label class="btn btn-outline-light btn-sm ms-2 mb-0" for="importFileInput" title="استعادة البيانات من ملف">
+                    <i class="fas fa-file-import me-1"></i>استعادة ملف
+                </label>
+                <input type="file" id="importFileInput" accept="application/json" style="display:none" onchange="handleImportFile(event)">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section text-center text-white py-4">
+        <div class="container">
+            <h1 class="display-5 fw-bold mb-3">💼 لوحة التحكم المالية المتقدمة</h1>
+            <p class="lead mb-0">نظام شامل لإدارة الطلبات والحسابات مع إشعارات ذكية</p>
+        </div>
+    </section>
+
+    <main class="container-fluid mt-4">
+        <!-- كروت الحسابات المالية المتقدمة -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h3 class="mb-3"><i class="fas fa-wallet me-2 text-primary"></i>الحسابات المالية المتقدمة</h3>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-3">
+                <div class="finance-card text-white" style="--card-color: #28a745; --card-color-light: #34ce57;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title">💰 الرصيد النقدي اليومي</h6>
+                                <h2 class="mb-0" id="dailyCashBalance">0.00 ج.م</h2>
+                                <small>المحصل اليوم بجميع طرق الدفع</small>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-money-bill-wave fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-3">
+                <div class="finance-card text-white" style="--card-color: #17a2b8; --card-color-light: #1fc7d4;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title">📋 الرصيد الآجل</h6>
+                                <h2 class="mb-0" id="creditBalance">0.00 ج.م</h2>
+                                <small>إجمالي الديون على العملاء</small>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-hourglass-half fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-3">
+                <div class="finance-card text-white" style="--card-color: #ffc107; --card-color-light: #ffcd39;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title">⏳ طلبات تحت التجهيز</h6>
+                                <h2 class="mb-0" id="processingOrders">0</h2>
+                                <small id="processingOrdersValue">0.00 ج.م</small>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-cog fa-2x fa-spin"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-3">
+                <div class="finance-card text-white" style="--card-color: #dc3545; --card-color-light: #e4606d;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title">✅ طلبات جاهزة للتسليم</h6>
+                                <h2 class="mb-0" id="readyOrders">0</h2>
+                                <small id="readyOrdersValue">0.00 ج.م</small>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-check-circle fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- إحصائيات سريعة -->
+        <div class="quick-stats">
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <h4 id="totalProducts" class="text-primary">0</h4>
+                    <p class="mb-0">المنتجات</p>
+                </div>
+                <div class="col-md-3">
+                    <h4 id="totalOrders" class="text-success">0</h4>
+                    <p class="mb-0">إجمالي الطلبات</p>
+                </div>
+                <div class="col-md-3">
+                    <h4 id="totalClients" class="text-info">0</h4>
+                    <p class="mb-0">العملاء</p>
+                </div>
+                <div class="col-md-3">
+                    <h4 id="totalSales" class="text-warning">0.00 ج.م</h4>
+                    <p class="mb-0">إجمالي المبيعات</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- الإجراءات السريعة -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h3 class="mb-3"><i class="fas fa-rocket me-2 text-primary"></i>الإجراءات السريعة</h3>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card h-100 action-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-plus-circle fa-3x text-primary mb-3"></i>
+                        <h5>إضافة طلب جديد</h5>
+                        <p class="text-muted">إنشاء طلب جديد مع قائمة المنتجات المُحسنة</p>
+                        <a href="pages/order-entry.html" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>إضافة الآن
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card h-100 action-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users fa-3x text-success mb-3"></i>
+                        <h5>كشف حساب العملاء</h5>
+                        <p class="text-muted">عرض تفصيلي للحسابات والدفعات</p>
+                        <a href="pages/clients.html" class="btn btn-success">
+                            <i class="fas fa-eye me-1"></i>عرض التفاصيل
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card h-100 action-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-truck fa-3x text-info mb-3"></i>
+                        <h5>فواتير الموردين</h5>
+                        <p class="text-muted">إدارة فواتير الشراء والمنتجات</p>
+                        <a href="pages/suppliers.html" class="btn btn-info">
+                            <i class="fas fa-file-invoice me-1"></i>إدارة الفواتير
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card h-100 action-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-3x text-warning mb-3"></i>
+                        <h5>الحسابات المالية</h5>
+                        <p class="text-muted">تقارير مالية شاملة ومتقدمة</p>
+                        <a href="pages/accounts.html" class="btn btn-warning">
+                            <i class="fas fa-calculator me-1"></i>عرض الحسابات
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الأنشطة الأخيرة والإشعارات -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-clock me-2"></i>آخر الأنشطة</h5>
+                    </div>
+                    <div class="card-body" id="recentActivities">
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-history fa-3x mb-3"></i>
+                            <h6>لا توجد أنشطة حديثة</h6>
+                            <p>ابدأ بإضافة طلب أو منتج لرؤية الأنشطة هنا</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>تنبيهات هامة</h5>
+                    </div>
+                    <div class="card-body" id="importantAlerts">
+                        <div class="alert alert-success border-0 mb-2">
+                            <small><i class="fas fa-check me-1"></i>النظام يعمل بكفاءة عالية</small>
+                        </div>
+                        <div class="alert alert-info border-0 mb-2" id="lowStockAlert" style="display: none;">
+                            <small><i class="fas fa-box me-1"></i>منتجات نفد مخزونها</small>
+                        </div>
+                        <div class="alert alert-warning border-0 mb-0" id="overduePayments" style="display: none;">
+                            <small><i class="fas fa-money-bill me-1"></i>دفعات متأخرة</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- دالة لمعالجة استيراد ملف البيانات -->
+    <script>
+    function handleImportFile(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        if (typeof importDataFromFile === 'function') {
+            importDataFromFile(file).catch(err => {
+                console.error('فشل استيراد البيانات من الملف:', err);
+                if (typeof showToast === 'function') {
+                    showToast('فشل استيراد البيانات من الملف', 'error');
+                }
+            });
+        } else {
+            console.warn('importDataFromFile غير متوفرة');
+        }
+        // إعادة تعيين قيمة input حتى يمكن اختيار نفس الملف مرة أخرى لاحقاً
+        event.target.value = '';
+    }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- ترتيب تحميل الملفات مهم: يجب تحميل utils.js قبل app.js لأن app.js يعتمد على الوظائف فيه -->
+    <script src="js/core/utils.js"></script>
+    <script src="js/core/storage.js"></script>
+    <script src="js/core/app.js"></script>
+    <script src="js/core/notifications.js"></script>
+    <script src="js/pages/dashboard.js"></script>
+    <!-- تهيئة Firebase -->
+</body>
+</html>

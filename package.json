@@ -1,0 +1,8 @@
+{
+  "name": "store-manager-blobs",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "@netlify/blobs": "^6.4.0"
+  }
+}
